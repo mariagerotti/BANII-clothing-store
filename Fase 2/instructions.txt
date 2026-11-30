@@ -1,0 +1,127 @@
+LOJA DE ROUPAS - FASE 2 (MongoDB)
+INSTRUCOES DE COMPILACAO E EXECUCAO
+====================================
+
+1. REQUISITOS
+-------------
+- JDK 21
+- Apache Maven 3.9+ (opcional se usar IntelliJ IDEA ou NetBeans com Maven embutido)
+- MongoDB Community Server instalado e rodando em localhost:27017
+- mongosh (shell do MongoDB)
+- MongoDB Compass (opcional, para visualizar os documentos)
+
+2. CONFIGURAR REPLICA SET DE UM NO (obrigatorio para transacoes)
+----------------------------------------------------------------
+As operacoes de compra e venda usam transacoes multidocumento.
+No MongoDB Community local, isso exige um replica set (mesmo com um unico no).
+
+Opcao A - Via arquivo de configuracao (Windows, instalacao tipica)
+------------------------------------------------------------------
+1) Pare o servico MongoDB (Services / services.msc), se estiver rodando.
+
+2) Edite o arquivo de configuracao, em geral:
+   C:\Program Files\MongoDB\Server\<versao>\bin\mongod.cfg
+   (ou o caminho indicado na instalacao)
+
+3) Adicione (ou ajuste) a secao:
+
+   replication:
+     replSetName: "rs0"
+
+4) Inicie novamente o servico MongoDB.
+
+5) Abra o mongosh e inicialize o replica set (somente na primeira vez):
+
+   mongosh
+
+   rs.initiate({
+     _id: "rs0",
+     members: [{ _id: 0, host: "localhost:27017" }]
+   })
+
+6) Aguarde alguns segundos e confira:
+
+   rs.status()
+
+   O membro deve aparecer como PRIMARY.
+
+Opcao B - Linha de comando (se nao usar o servico Windows)
+----------------------------------------------------------
+Pare qualquer mongod em execucao e inicie com:
+
+  mongod --replSet rs0 --port 27017 --dbpath "<seu_caminho_de_dados>"
+
+Depois execute rs.initiate(...) como na Opcao A.
+
+3. CRIAR O BANCO E OS DADOS INICIAIS
+------------------------------------
+Na pasta "Fase 2" (onde esta este arquivo e o database.js):
+
+  mongosh "mongodb://localhost:27017/?replicaSet=rs0" database.js
+
+O script:
+- cria o banco loja_roupas
+- recria as colecoes (APAGA dados anteriores deste banco)
+- cria indices (CPF/CNPJ unicos e indices de consulta/relatorio)
+- insere dados iniciais equivalentes a Fase 1
+- inicializa a colecao counters para IDs numericos
+
+ATENCAO: executar o database.js novamente apaga e recria os dados do banco loja_roupas.
+
+4. CONEXAO DA APLICACAO
+-----------------------
+Arquivo: src/main/java/util/MongoConnectionFactory.java
+
+  URI      = mongodb://localhost:27017/?replicaSet=rs0
+  DATABASE = loja_roupas
+
+Se o nome do replica set for diferente de rs0, altere a URI.
+
+O driver MongoDB (org.mongodb:mongodb-driver-sync) e baixado pelo Maven
+a partir do pom.xml.
+
+5. COMPILACAO E EXECUCAO PELA LINHA DE COMANDO
+----------------------------------------------
+Na pasta "Fase 2" (onde esta o pom.xml):
+
+  Compilar:
+  mvn clean compile
+
+  Executar:
+  mvn exec:java
+
+  Gerar o .jar:
+  mvn clean package
+
+  Executar o .jar (Windows; em Linux/macOS troque ";" por ":"):
+  java -cp "target/banII_loja_roupas_fase2-1.0-SNAPSHOT.jar;%USERPROFILE%/.m2/repository/org/mongodb/mongodb-driver-sync/5.2.1/mongodb-driver-sync-5.2.1.jar;%USERPROFILE%/.m2/repository/org/mongodb/bson/5.2.1/bson-5.2.1.jar;%USERPROFILE%/.m2/repository/org/mongodb/mongodb-driver-core/5.2.1/mongodb-driver-core-5.2.1.jar;%USERPROFILE%/.m2/repository/org/mongodb/bson-record-codec/5.2.1/bson-record-codec-5.2.1.jar" Main
+
+  Dica: preferir "mvn exec:java", que resolve as dependencias automaticamente.
+
+6. EXECUCAO PELO INTELLIJ IDEA / CURSOR / NETBEANS
+-------------------------------------------------
+- Abra a pasta "Fase 2" (ou o pom.xml da Fase 2) como projeto Maven.
+- Aguarde o download das dependencias.
+- Execute a classe Main (src/main/java/Main.java).
+
+7. VERIFICACAO RAPIDA NO COMPASS / MONGOSH
+------------------------------------------
+URI sugerida no Compass:
+  mongodb://localhost:27017/?replicaSet=rs0
+
+No mongosh:
+  use loja_roupas
+  show collections
+  db.clientes.find().pretty()
+  db.vendas.find().pretty()
+  db.counters.find()
+
+8. USO
+------
+A aplicacao roda no console e exibe um menu numerado,
+preservando o comportamento da Fase 1.
+Digite o numero da opcao desejada; a opcao 0 encerra o sistema.
+
+Menus:
+  1 Clientes | 2 Produtos | 3 Marcas | 4 Categorias
+  5 Fornecedores | 6 Compras | 7 Vendas | 8 Relatorios
