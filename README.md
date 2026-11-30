@@ -1,4 +1,4 @@
-# BANII — Loja de Roupas
+# BANII - Loja de Roupas
 
 Projeto acadêmico da disciplina de Banco de Dados (BANII), organizado em duas fases.
 

@@ -43,7 +43,7 @@ dbRef.compras.createIndex({ "fornecedor.id": 1 }, { name: "idx_compras_fornecedo
 dbRef.compras.createIndex({ data_compra: 1, "fornecedor.id": 1 }, { name: "idx_compras_data_fornecedor" });
 
 // ------------------------------------------------------------
-// Seed — equivalentes aos dados da Fase 1
+// Seed - equivalentes aos dados da Fase 1
 // ------------------------------------------------------------
 print("==> Inserindo marcas...");
 dbRef.marcas.insertMany([

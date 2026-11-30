@@ -1,8 +1,8 @@
-# Fase 2 — Loja de Roupas (MongoDB)
+# Fase 2 - Loja de Roupas (MongoDB)
 
 Versão NoSQL do projeto acadêmico BANII, equivalente à Fase 1 (PostgreSQL).
 
-## Status — aplicação completa
+## Status - aplicação completa
 
 | Etapa | Conteúdo |
 |-------|----------|
@@ -25,7 +25,7 @@ Versão NoSQL do projeto acadêmico BANII, equivalente à Fase 1 (PostgreSQL).
 
 ## Início rápido
 
-1. Configure o replica set (`rs0`) — veja `instructions.txt`
+1. Configure o replica set (`rs0`) - veja `instructions.txt`
 2. Execute o seed: `mongosh "mongodb://localhost:27017/?replicaSet=rs0" database.js`
 3. Compile e execute:
 
